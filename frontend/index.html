@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evaluación Financiera PYME — Credinversión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = { darkMode: "class" }
+    </script>
+    <style>
+        /* Ocultar las flechas en los campos de tipo número */
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-indigo-50 via-sky-50 to-blue-50 text-gray-900 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+    
+    <!-- Contenedor principal de la aplicación -->
+    <div id="app-container" class="max-w-7xl mx-auto p-6">
+        
+        <!-- HEADER -->
+        <header class="mb-6 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl font-bold text-indigo-700 dark:text-indigo-400">EVALUACIÓN FINANCIERA</h1>
+                <p class="text-sm text-gray-600 dark:text-gray-400">CENTRO DE TECNOLOGÍA Y CRÉDITO DEL PERÚ</p>
+            </div>
+            <!-- Contenedor de sesión de usuario -->
+            <div id="user-session" class="text-center">
+                <p id="welcome-message" class="text-sm font-semibold"></p>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                    <button id="logout-button" class="hidden px-3 py-1 text-xs rounded-lg bg-red-600 text-white shadow hover:bg-red-700">Cerrar Sesión</button>
+                    <button id="themeToggle" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm shadow hover:bg-indigo-700 dark:bg-yellow-400 dark:text-gray-900 dark:hover:bg-yellow-300 no-export">
+                        🌞 / 🌙
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenedor del formulario principal -->
+        <main id="main-form" class="hidden">
+            <!-- DATOS GENERALES -->
+            <div id="report-container">
+                <section class="grid md:grid-cols-2 gap-4 mb-5">
+                    <div class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-800 dark:to-gray-700 p-4 rounded-xl shadow-md font-sans text-base">
+                        <h2 class="text-lg font-semibold mb-3 text-center text-blue-800 dark:text-blue-300">
+                            Datos del Solicitante Evaluado
+                        </h2>
+
+                        <!-- Campo DNI centrado -->
+                        <div class="flex justify-center mb-3">
+                            <label class="flex flex-col items-center w-full max-w-xs">
+                                <span class="text-sm font-medium mb-1">DNI</span>
+                                <div class="relative w-full">
+                                    <input id="dni" type="text"
+                                        class="w-full px-3 py-1.5 rounded-lg border text-center bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm"
+                                        maxlength="8"
+                                        oninput="if(this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" />
+                                    <span id="buscarDni"
+                                        class="absolute right-2 top-1 text-gray-500 text-sm cursor-pointer hover:text-indigo-500 transition-colors"
+                                        onclick="buscarDNI()">🔍</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Campos Nombres y Apellidos -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 px-1">
+                            <label class="flex flex-col">
+                                <span class="text-sm font-medium mb-0.5 text-center">NOMBRES</span>
+                                <input id="nombre" type="text" readonly
+                                    class="w-full px-3 py-1.5 rounded-lg border text-center bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm" />
+                            </label>
+
+                            <label class="flex flex-col">
+                                <span class="text-sm font-medium mb-0.5 text-center">APELLIDOS</span>
+                                <input id="apellidos" type="text" readonly
+                                    class="w-full px-3 py-1.5 rounded-lg border text-center bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm" />
+                            </label>
+                        </div>
+
+                        <!-- Dirección y ubicación -->
+                        <div class="grid grid-cols-1 gap-2 text-sm text-gray-800 px-1">
+                            <label class="flex flex-col">
+                                <span class="text-sm font-medium mb-0.5">Dirección</span>
+                                <input id="direccion" type="text" readonly
+                                    class="px-3 py-1.5 rounded-lg border bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm" />
+                            </label>
+
+                            <!-- Fila de departamento, provincia y distrito -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <label class="flex flex-col">
+                                    <span class="text-sm font-medium mb-0.5">Departamento</span>
+                                    <input id="departamento" type="text" readonly
+                                        class="px-3 py-1.5 rounded-lg border bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm" />
+                                </label>
+
+                                <label class="flex flex-col">
+                                    <span class="text-sm font-medium mb-0.5">Provincia</span>
+                                    <input id="provincia" type="text" readonly
+                                        class="px-3 py-1.5 rounded-lg border bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm" />
+                                </label>
+
+                                <label class="flex flex-col">
+                                    <span class="text-sm font-medium mb-0.5">Distrito</span>
+                                    <input id="distrito" type="text" readonly
+                                        class="px-3 py-1.5 rounded-lg border bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm" />
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Campos restantes -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-800 px-1 mt-3">
+                            <label class="flex flex-col">
+                                Celular
+                                <input id="celular" type="number"
+                                    class="mt-1 px-3 py-1.5 rounded-lg border bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm"
+                                    maxlength="9"
+                                    oninput="if(this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" />
+                            </label>
+
+                            <label class="flex flex-col">
+                                Sexo
+                                <select id="sexo"
+                                    class="mt-1 px-3 py-1.5 rounded-lg border bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm"></select>
+                            </label>
+
+                            <label class="flex flex-col sm:col-span-2">
+                                Grado de instrucción
+                                <select id="grado_instruccion"
+                                    class="mt-1 px-3 py-1.5 rounded-lg border bg-white focus:ring focus:ring-indigo-200 dark:bg-gray-900 text-sm"></select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-white to-indigo-50 dark:from-gray-800 dark:to-gray-700 p-4 rounded-2xl shadow-md">
+                        <h2 class="text-lg font-semibold mb-3 text-indigo-800 dark:text-indigo-300">Datos del Crédito</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <label class="flex flex-col">Actividad a evaluar
+                                <select id="actividad" class="mt-1 px-3 py-2 rounded-xl border focus:ring-2 focus:ring-indigo-300 dark:bg-gray-900"></select>
+                            </label>
+                            <label class="flex flex-col">Frecuencia de Pago
+                                <select id="frecuencia" class="mt-1 px-3 py-2 rounded-xl border focus:ring-2 focus:ring-indigo-300 dark:bg-gray-900"></select>
+                            </label>
+                            <label class="flex flex-col">Periodo en cuotas
+                                <select id="periodo" class="mt-1 px-3 py-2 rounded-xl border focus:ring-2 focus:ring-indigo-300 dark:bg-gray-900"></select>
+                            </label>
+                            <label class="flex flex-col">Monto solicitado (S/.)
+                                <input id="monto" type="number" step="0.01" class="mt-1 px-3 py-2 rounded-xl border text-right focus:ring-2 focus:ring-indigo-300 dark:bg-gray-900" value="300" />
+                            </label>
+                            <div class="text-sm grid grid-cols-2 gap-2 sm:col-span-2">
+                                <div class="p-2 rounded-lg bg-gray-100 dark:bg-gray-900 relative">
+                                <div class="text-gray-600 dark:text-gray-400 mb-1">% interés</div>
+                                <div class="relative">
+                                    <input id="porcentaje" type="number" step="0.01" readonly
+                                    class="w-full font-semibold bg-transparent border-none focus:ring-2 focus:ring-indigo-300 rounded text-right pr-8"
+                                    placeholder="–" />
+                                    <!-- <button id="editarInteres" type="button"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-indigo-500 hover:text-indigo-700">
+                                    </button> -->
+                                </div>
+                                </div>
+
+                                <div class="p-2 rounded-lg bg-gray-100 dark:bg-gray-900">
+                                    <div class="text-gray-600 dark:text-gray-400">N° de cuotas</div>
+                                    <div id="periodoDias" class="font-semibold">–</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab Navigation -->
+                <div class="mb-4 border-b border-gray-200 dark:border-gray-700">
+                    <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="myTab" role="tablist">
+                        <li role="presentation">
+                            <button class="inline-block p-4 border-b-2 rounded-t-lg text-indigo-600 border-indigo-600 dark:text-indigo-500 dark:border-indigo-500" id="gastos-tab" type="button" role="tab" aria-controls="gastos" aria-selected="true">Gastos Familiares</button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button class="inline-block p-4 border-b-2 rounded-t-lg border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="ventas-tab" type="button" role="tab" aria-controls="ventas" aria-selected="false">Ventas / Ingresos</button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button class="inline-block p-4 border-b-2 rounded-t-lg border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="financieros-tab" type="button" role="tab" aria-controls="financieros" aria-selected="false">Deudas Financieras</button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button class="inline-block p-4 border-b-2 rounded-t-lg border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="bancarios-tab" type="button" role="tab" aria-controls="bancarios" aria-selected="false">Deudas Bancarias</button>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Tab Content -->
+                <div id="myTabContent">
+                    <div id="gastos" role="tabpanel" aria-labelledby="gastos-tab">
+                        <section class="bg-yellow-50 dark:bg-gray-800 p-4 rounded-2xl shadow mb-6">
+                            <h2 class="text-lg font-semibold mb-3 text-yellow-800 dark:text-yellow-400">Gastos familiares (mensuales)</h2>
+                            <div class="grid sm:grid-cols-3 gap-4 text-sm">
+                                <label class="flex flex-col">Canasta básica 
+                                    <input type="number" step="0.01" id="gCanasta" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="600" />
+                                </label>
+                                <label class="flex flex-col">Vivienda 
+                                    <input type="number" step="0.01" id="gVivienda" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="150" />
+                                </label>
+                                <label class="flex flex-col">Alquiler 
+                                    <input type="number" step="0.01" id="gAlquiler" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="0" />
+                                </label>
+                                <label class="flex flex-col">Agua 
+                                    <input type="number" step="0.01" id="gAgua" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="0" />
+                                </label>
+                                <label class="flex flex-col">Luz 
+                                    <input type="number" step="0.01" id="gLuz" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="0" />
+                                </label>
+                                <label class="flex flex-col">Internet/cable 
+                                    <input type="number" step="0.01" id="gInternet" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="0" />
+                                </label>
+                                <label class="flex flex-col">Salud 
+                                    <input type="number" step="0.01" id="gSalud" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="60" />
+                                </label>
+                                <label class="flex flex-col">Gas 
+                                    <input type="number" step="0.01" id="gGas" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="50" />
+                                </label>
+                                <label class="flex flex-col">Ahorros 
+                                    <input type="number" step="0.01" id="gAhorro" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="0" />
+                                </label>
+                                <label class="flex flex-col">Imprevistos (%) 
+                                    <input type="number" id="gImprevistoPct" step="0.01" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="0.10" />
+                                </label>
+                                <label class="flex flex-col">Días activos/mes 
+                                    <input id="diasActivos" type="number" step="1" class="mt-1 px-3 py-2 rounded-xl border text-right dark:bg-gray-900" value="26" />
+                                </label>
+                            </div>
+                            <div class="text-right mt-3 text-sm">Total gastos diarios: <span id="totalGastosDiarios" class="font-semibold text-yellow-700">0.00</span></div>
+                        </section>
+                    </div>
+
+                    <div class="hidden" id="ventas" role="tabpanel" aria-labelledby="ventas-tab">
+                        <section class="bg-gradient-to-r from-white via-green-50 to-teal-50 dark:from-gray-800 dark:via-gray-700 dark:to-gray-800 p-4 rounded-2xl shadow mb-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <h2 class="text-lg font-semibold text-green-800 dark:text-green-300">Ventas / Ingresos</h2>
+                                <button id="addVentaIngreso" class="px-3 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm shadow dark:bg-green-500 dark:hover:bg-green-600 no-export">Añadir Venta/Ingreso</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full text-sm">
+                                    <thead class="bg-green-100 dark:bg-gray-900 text-green-800 dark:text-green-400">
+                                        <tr>
+                                            <th class="p-2 text-left">Descripción</th>
+                                            <th class="p-2 text-left">Actividad</th>
+                                            <th class="p-2 text-left">Frecuencia</th>
+                                            <th class="p-2 text-right">N° Días</th>
+                                            <th class="p-2 text-right">Venta (S/.)</th>
+                                            <th class="p-2 text-right">Total Diario (S/.)</th>
+                                            <th class="p-2"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyVentaIngresos"></tbody>
+                                </table>
+                            </div>
+                            <div class="text-right mt-3 text-sm">Total ingresos diarios: <span id="totalVentasIngresosDiarios" class="font-semibold text-green-700">0.00</span></div>
+                        </section>
+                    </div>
+
+                    <div class="hidden" id="financieros" role="tabpanel" aria-labelledby="financieros-tab">
+                        <section class="bg-gradient-to-r from-white via-red-50 to-rose-50 dark:from-gray-800 dark:via-gray-700 dark:to-gray-800 p-4 rounded-2xl shadow mb-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <h2 class="text-lg font-semibold text-red-800 dark:text-red-400">Deudas vigentes Financieros</h2>
+                                <button id="addDeudaFinanciera" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm shadow dark:bg-red-500 dark:hover:bg-red-600 no-export">Añadir deuda</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full text-sm">
+                                    <thead class="bg-red-100 dark:bg-gray-900 text-red-800 dark:text-red-400">
+                                        <tr>
+                                            <th class="p-2 text-left">Entidad</th>
+                                            <th class="p-2 text-left">Frecuencia</th>
+                                            <th class="p-2 text-right">Monto (S/.)</th>
+                                            <th class="p-2 text-right">N° cuotas</th>
+                                            <th class="p-2 text-right">% seg. tabla</th>
+                                            <th class="p-2 text-right">Cuota resultante</th>
+                                            <th class="p-2"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyDeudasFinancieras"></tbody>
+                                </table>
+                            </div>
+                            <div class="text-right mt-3 text-sm">Total cuotas diarias: <span id="totalCuotasDeudasFinancieras" class="font-semibold text-red-700">0.00</span></div>
+                        </section>
+                    </div>
+
+                    <div class="hidden" id="bancarios" role="tabpanel" aria-labelledby="bancarios-tab">
+                        <section class="bg-gradient-to-r from-white via-orange-50 to-amber-50 dark:from-gray-800 dark:via-gray-700 dark:to-gray-800 p-4 rounded-2xl shadow mb-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <h2 class="text-lg font-semibold text-orange-800 dark:text-orange-400">Deudas vigentes Bancarios</h2>
+                                <button id="addDeudaBancaria" class="px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm shadow dark:bg-orange-500 dark:hover:bg-orange-600 no-export">Añadir deuda</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full text-sm">
+                                    <thead class="bg-orange-100 dark:bg-gray-900 text-orange-800 dark:text-orange-400">
+                                        <tr>
+                                            <th class="p-2 text-left">Entidad</th>
+                                            <th class="p-2 text-left">Frecuencia</th>
+                                            <th class="p-2 text-right">Monto (S/.)</th>
+                                            <th class="p-2 text-right">N° cuotas</th>
+                                            <th class="p-2 text-right">% seg. tabla</th>
+                                            <th class="p-2 text-right">Cuota resultante</th>
+                                            <th class="p-2"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyDeudasBancarias"></tbody>
+                                </table>
+                            </div>
+                            <div class="text-right mt-3 text-sm">Total cuotas diarias: <span id="totalCuotasDeudasBancarias" class="font-semibold text-orange-700">0.00</span></div>
+                        </section>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-white to-indigo-50 dark:from-gray-800 dark:to-gray-700 p-4 rounded-2xl shadow-md mb-4">
+                    <h2 class="text-lg font-semibold mb-3 text-indigo-800 dark:text-indigo-300">Resultados preliminares</h2>
+                    <div class="grid grid-cols-4 gap-3 text-sm">
+                        <div class="p-3 rounded-xl bg-blue-100 dark:bg-gray-900 border">
+                            <div class="text-gray-600 dark:text-gray-400">Cuota calculada</div>
+                            <div id="cuotaCalculada" class="text-xl font-bold text-blue-700 dark:text-blue-300">–</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gradient-to-r from-green-100 to-green-50 dark:from-gray-900 dark:to-gray-800 border">
+                            <div class="text-gray-600 dark:text-gray-400">Excedente Diario / Mensual</div>
+                            <div id="excedente" class="text-xl font-bold text-green-700 dark:text-green-400">–</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-100 dark:bg-gray-900 border">
+                            <div class="text-gray-600 dark:text-gray-400">Condición</div>
+                            <div id="condicion" class="text-xl font-bold text-indigo-700 dark:text-indigo-300">–</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-100 dark:bg-gray-900 border">
+                            <div class="text-gray-600 dark:text-gray-400">Monto propuesto según tabla</div>
+                            <div id="montoPropuesto" class="text-xl font-bold text-purple-700 dark:text-purple-300">–</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="text-xs text-gray-500 dark:text-gray-400 text-center mt-6 flex flex-col items-center gap-3">
+            <p>Plataforma de evaluación crediticia para asesores.</p>
+            <div id="action-buttons" class="flex flex-wrap justify-center gap-4">
+                <button id="save-evaluation-button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm shadow">
+                    💾 Guardar Evaluación
+                </button>
+                <button onclick="exportarPDF()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm shadow no-export">
+                    📄 Exportar a PDF
+                </button>
+                <button onclick="exportarExcel()" class="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm shadow no-export">
+                    📊 Exportar a Excel
+                </button>
+            </div>
+            <div id="history-container" class="mt-4 w-full max-w-4xl">
+                <!-- El historial de evaluaciones se cargará aquí -->
+            </div>
+        </footer>
+    </div>
+    
+    <div id="notification" class="hidden fixed bottom-5 right-5 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg transition-opacity duration-300">
+        <p id="notification-message"></p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

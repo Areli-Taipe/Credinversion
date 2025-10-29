@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Evaluación</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 9px; color: #333; }
+        h1 { font-size: 18px; text-align: center; color: #1e3a8a; margin: 0 0 20px 0; }
+        h2 { font-size: 14px; color: #1e40af; border-bottom: 1px solid #93c5fd; padding-bottom: 3px; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; page-break-inside: avoid; }
+        th, td { border: 1px solid #cccccc; padding: 5px; text-align: left; word-wrap: break-word; }
+        th { background-color: #f0f5ff; font-weight: bold; }
+        .summary-table td:first-child { font-weight: bold; width: 200px; background-color: #f8fafc; }
+        .total-row td { font-weight: bold; background-color: #f1f5f9; text-align: right; }
+    </style>
+</head>
+<body>
+    <h1>Reporte de Evaluación Financiera</h1>
+    
+    <h2>Datos del Solicitante</h2>
+    <table class="summary-table">
+        <tr><td>Nombre Completo</td><td>{{nombre}}</td></tr>
+        <tr><td>DNI</td><td>{{dni}}</td></tr>
+        <tr><td>Dirección</td><td>{{direccion}}</td></tr>
+        <tr><td>Celular</td><td>{{celular}}</td></tr>
+        <tr><td>Sexo</td><td>{{sexoText}}</td></tr>
+        <tr><td>Grado de Instrucción</td><td>{{gradoInstruccionText}}</td></tr>
+    </table>
+
+    <h2>Datos del Crédito</h2>
+    <table class="summary-table">
+        <tr><td>Actividad a Evaluar</td><td>{{actividadText}}</td></tr>
+        <tr><td>Monto Solicitado</td><td>S/ {{monto}}</td></tr>
+        <tr><td>Frecuencia de Pago</td><td>{{frecuenciaText}}</td></tr>
+        <tr><td>Periodo</td><td>{{periodoText}}</td></tr>
+        <tr><td>Tasa de Interés</td><td>{{interes}}</td></tr>
+        <tr><td>Número de Cuotas</td><td>{{nCuotas}}</td></tr>
+    </table>
+
+    <h2>Resultados Preliminares</h2>
+    <table class="summary-table">
+        <tr><td>Cuota Calculada</td><td>S/ {{cuotaCalculada}}</td></tr>
+        <tr><td>Excedente (Diario / Mensual)</td><td>{{excedente}}</td></tr>
+        <tr><td>Condición</td><td>{{condicion}}</td></tr>
+        <tr><td>Monto Propuesto</td><td>{{montoPropuesto}}</td></tr>
+    </table>
+
+    <h2>Ventas / Ingresos</h2>
+    <table>
+        <thead><tr><th>Descripción</th><th>Actividad</th><th>Frecuencia</th><th>N° Días</th><th>Venta (S/)</th><th>Total Diario (S/)</th></tr></thead>
+        <tbody>{{ventasRows}}</tbody>
+        <tr class="total-row"><td colspan="5">Total Ingresos Diarios</td><td>S/ {{totalVentasIngresosDiarios}}</td></tr>
+    </table>
+
+    <h2>Deudas Vigentes - Financieros</h2>
+    <table>
+        <thead><tr><th>Entidad</th><th>Frecuencia</th><th>Monto (S/)</th><th>N° Cuotas</th><th>% Tasa</th><th>Cuota Resultante (S/)</th></tr></thead>
+        <tbody>{{deudasFinancierasRows}}</tbody>
+         <tr class="total-row"><td colspan="5">Total Cuotas Diarias</td><td>S/ {{totalCuotasDeudasFinancieras}}</td></tr>
+    </table>
+
+    <h2>Deudas Vigentes - Bancarios</h2>
+    <table>
+        <thead><tr><th>Entidad</th><th>Frecuencia</th><th>Monto (S/)</th><th>N° Cuotas</th><th>% Tasa</th><th>Cuota Resultante (S/)</th></tr></thead>
+        <tbody>{{deudasBancariasRows}}</tbody>
+        <tr class="total-row"><td colspan="5">Total Cuotas Diarias</td><td>S/ {{totalCuotasDeudasBancarias}}</td></tr>
+    </table>
+
+    <h2>Gastos Familiares Mensuales</h2>
+    <table class="summary-table">
+        <tr><td>Canasta Básica</td><td>S/ {{gCanasta}}</td></tr>
+        <tr><td>Alquiler</td><td>S/ {{gAlquiler}}</td></tr>
+        <tr><td>Agua</td><td>S/ {{gAgua}}</td></tr>
+        <tr><td>Luz</td><td>S/ {{gLuz}}</td></tr>
+        <tr><td>Internet/Cable</td><td>S/ {{gInternet}}</td></tr>
+        <tr><td>Salud</td><td>S/ {{gSalud}}</td></tr>
+        <tr><td>Gas</td><td>S/ {{gGas}}</td></tr>
+        <tr><td>Ahorros</td><td>S/ {{gAhorro}}</td></tr>
+        <tr><td>Imprevistos (%)</td><td>{{gImprevistoPct}}%</td></tr>
+        <tr class="total-row"><td colspan="1">Total Gastos Diarios</td><td>S/ {{totalGastosDiarios}}</td></tr>
+    </table>
+</body>
+</html>
